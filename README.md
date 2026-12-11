@@ -12,3 +12,4 @@ I testi ("Nome Cognome", `nome@esempio.it`, Progetto uno...) sono segnaposto.
 ## Crediti
 
 Video di sfondo: "Fog on the heights of the snowy mountains" da Mixkit (licenza Mixkit), rallentato e interpolato.
+Video di esempio dei pannelli: clip gratuite di Mixkit (licenza Mixkit), da sostituire con i lavori veri.
