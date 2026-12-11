@@ -134,6 +134,7 @@ const CILINDRO = {
   larghezzaGiro: 0.5, // durante il giro ogni pannello è una striscia: larghezza = metà di quella piena, quindi si vede solo metà del video
   altezzaGiro: 1.3,   // altezza della striscia, in larghezze piene di pannello (alta e stretta)
   scalaFinale: 1.2,  // dimensione a fine apertura: +20%
+  anticipo: 500,     // l'apertura comincia a sfumare dentro il giro mezzo secondo prima che finisca: nessuna "pausa" tra i due movimenti
   velaturaGiro: 0.6, // quanto si vede il video durante il giro (1 = pieno)
 };
 
@@ -156,6 +157,7 @@ const CILINDRO = {
   const lerp = (a, b, k) => a + (b - a) * k;
   const rad = d => d * Math.PI / 180;
   const easeIos = x => 1 - Math.pow(1 - clamp(x), 4);
+  const dolceSeno = x => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));              // partenza e arrivo morbidi, senza il "fermo" iniziale della curva a 5 gradi
   const dolce = x => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
   const a1 = CILINDRO.velocitaMax * CILINDRO.giro / 1000 / 3;     // angolo a fine accelerazione
   const totale = a1 + CILINDRO.giriFinali;
@@ -228,6 +230,7 @@ const CILINDRO = {
     const A = angolo(t);
     const u = clamp((t - CILINDRO.giro) / CILINDRO.apertura);
     const fatto = fase === 'fatto';
+    const um = clamp((t - (CILINDRO.giro - CILINDRO.anticipo)) / (CILINDRO.apertura + CILINDRO.anticipo));   // avanzamento dell'apertura (in anticipo sul giro)
     // su telefono il cilindro resta al centro dello schermo mentre gira (anche se si scorre), e la prospettiva guarda lui
     let cy = 0;
     if (verticale) {
@@ -237,13 +240,13 @@ const CILINDRO = {
       if (fase === 'attesa') cy = cy0;
     }
     leggiMouse(fatto || (fase === 'apri' && u > .85));
-    cil.style.setProperty('--vo', lerp(CILINDRO.velaturaGiro, 1, easeIos(u * 1.3)).toFixed(3));
+    cil.style.setProperty('--vo', lerp(CILINDRO.velaturaGiro, 1, dolceSeno(um * 1.4)).toFixed(3));
     if (verticale) stage.style.perspectiveOrigin = `50% ${(altezza / 2 + lerp(cy, 0, dolce(u))).toFixed(1)}px`;
     else stage.style.perspectiveOrigin = '';
     for (let i = 0; i < N; i++) {
       const base = i * 360 / N;
       const th = base + A;
-      const m = dolce(clamp((u - i * 0.05) / (1 - (N - 1) * 0.05)));   // apertura a ventaglio, un pannello dopo l'altro
+      const m = dolceSeno(clamp((um - i * 0.045) / (1 - (N - 1) * 0.045)));   // apertura a ventaglio, un pannello dopo l'altro; parte un attimo prima della fine del giro
       const f = fin[i], h = hov[i];
       const fine = base + totale;
       const tgt = fine + (f.ry - (((fine + 180) % 360 + 360) % 360 - 180));     // orientamento finale, via più breve
@@ -269,11 +272,16 @@ const CILINDRO = {
       const el = pan[i];
       el.style.width = larg.toFixed(2) + 'px';
       el.style.setProperty('--vh', alto.toFixed(2) + 'px');
-      el.style.setProperty('--co', easeIos((u - .25) * 1.8).toFixed(3));
+      if (um < 1 || !h.ferma) {
+        el.style.setProperty('--co', easeIos((um - .15) * 1.6).toFixed(3));
+        el.style.setProperty('--sh', clamp((um - .6) / .35).toFixed(3));
+      }
       el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg) scale(${s.toFixed(4)}) translate(-50%,-50%)`;
-      el.style.setProperty('--k', h.k.toFixed(3));
-      el.style.setProperty('--mx', (h.mx * 100).toFixed(1) + '%');
-      el.style.setProperty('--my', (h.my * 100).toFixed(1) + '%');
+      // aggiorna alone/bagliore solo se cambiano davvero (meno lavoro per frame quando i pannelli sono fermi)
+      const kk = h.k.toFixed(3), mm = (h.mx * 100).toFixed(1) + '%', yy = (h.my * 100).toFixed(1) + '%';
+      if (kk !== h.kk) { el.style.setProperty('--k', kk); h.kk = kk; }
+      if (h.k > 0.004 && (mm !== h.mm || yy !== h.yy)) { el.style.setProperty('--mx', mm); el.style.setProperty('--my', yy); h.mm = mm; h.yy = yy; }
+      h.ferma = um >= 1;
     }
   }
 

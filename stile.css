@@ -120,13 +120,15 @@ html:has(body.home){scroll-behavior:smooth}
   filter:blur(22px);opacity:calc(var(--k,0) * .32)}
 /* pannello minimale: solo il video con angoli morbidi, ombra ampia (sembra sospeso) e didascalia sotto, senza vetro */
 .vetro{position:relative;padding:0;border:0;background:none;
-  filter:drop-shadow(0 38px 36px rgba(0,0,0,.45));
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 /* riflesso tenue che segue il mouse, sul video */
 .vetro::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--vh,160px);border-radius:12px;pointer-events:none;z-index:2;mix-blend-mode:screen;
   background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.3),rgba(255,255,255,0) 60%);
   opacity:calc(var(--k,0) * .4)}
 .pan{--k:0}
+/* ombra sotto il video: elemento a parte (non un filtro sul video, che costerebbe a ogni fotogramma); compare solo a pannelli aperti */
+.pan::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--vh,160px);border-radius:12px;z-index:-1;pointer-events:none;
+  box-shadow:0 38px 38px -16px rgba(0,0,0,.55);opacity:var(--sh,1)}
 .vetro video{display:block;width:100%;height:var(--vh,160px);object-fit:cover;border-radius:12px;background:#0a0e12;
   opacity:var(--vo,1);filter:contrast(1.05) saturate(.95)}
 .vetro p{opacity:var(--co,1);white-space:nowrap;overflow:hidden;display:flex;gap:10px;align-items:baseline;padding:14px 2px 0;font-size:9.5px;letter-spacing:.12em;color:var(--dim)}
