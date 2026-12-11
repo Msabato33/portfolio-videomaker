@@ -185,7 +185,7 @@ const CILINDRO = {
     }
     stage.style.height = altezza + 'px';
     // su telefono la sezione è alta: il cilindro gira in alto (circa al 30% dello schermo), non al centro della sezione
-    cy0 = verticale ? -altezza / 2 + Math.min(vh * 0.3, altezza * 0.4) : 0;
+    cy0 = verticale ? -altezza / 2 + Math.min(vh * 0.3, altezza * 0.4) : 0;   // posizione più alta del cilindro nella sezione
     sezione.style.setProperty('--pw', pw + 'px');
   }
 
@@ -228,8 +228,18 @@ const CILINDRO = {
     const A = angolo(t);
     const u = clamp((t - CILINDRO.giro) / CILINDRO.apertura);
     const fatto = fase === 'fatto';
+    // su telefono il cilindro resta al centro dello schermo mentre gira (anche se si scorre), e la prospettiva guarda lui
+    let cy = 0;
+    if (verticale) {
+      const r = stage.getBoundingClientRect();
+      const centro = innerHeight * 0.5 - (r.top + altezza / 2);
+      cy = Math.min(altezza / 2 - innerHeight * 0.3, Math.max(cy0, centro));
+      if (fase === 'attesa') cy = cy0;
+    }
     leggiMouse(fatto || (fase === 'apri' && u > .85));
     cil.style.setProperty('--vo', lerp(CILINDRO.velaturaGiro, 1, easeIos(u * 1.3)).toFixed(3));
+    if (verticale) stage.style.perspectiveOrigin = `50% ${(altezza / 2 + lerp(cy, 0, dolce(u))).toFixed(1)}px`;
+    else stage.style.perspectiveOrigin = '';
     for (let i = 0; i < N; i++) {
       const base = i * 360 / N;
       const th = base + A;
@@ -238,7 +248,7 @@ const CILINDRO = {
       const fine = base + totale;
       const tgt = fine + (f.ry - (((fine + 180) % 360 + 360) % 360 - 180));     // orientamento finale, via più breve
       const cx = R * Math.sin(rad(th)), cz = R * Math.cos(rad(th)) - R;
-      let x = lerp(cx, f.x, m), y = lerp(cy0, f.y, m), z = lerp(cz, f.z, m);
+      let x = lerp(cx, f.x, m), y = lerp(cy, f.y, m), z = lerp(cz, f.z, m);
       let ry = lerp(th, tgt, m);
       const s = lerp(1, f.s, m);
       // da striscia alta e stretta (mezzo video) a pannello pieno 16:9: il video si "scopre" mentre si apre
@@ -318,7 +328,7 @@ const CILINDRO = {
   function controllaPartenza() {
     if (fase !== 'attesa' || !verticale || reduce) return;
     const r = stage.getBoundingClientRect();
-    if (r.top + altezza / 2 + cy0 < innerHeight * 0.45 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
+    if (r.top + altezza / 2 + cy0 < innerHeight * 0.5 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
   }
   const chiedi = () => { if (!tick) tick = requestAnimationFrame(scorri); };
   addEventListener('scroll', chiedi, { passive: true });
