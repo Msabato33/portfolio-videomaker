@@ -155,6 +155,10 @@ html:has(body.home){scroll-behavior:smooth}
   transition:border-color .4s,background .4s}
 .slot::before{content:"";position:absolute;left:50%;top:50%;width:0;height:0;margin:-9px 0 0 -6px;
   border-left:14px solid rgba(233,228,220,.3);border-top:9px solid transparent;border-bottom:9px solid transparent;transition:border-left-color .4s,transform .5s var(--ease)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62;transition:opacity .4s}
+.slot span,.slot::before{z-index:1}
+.slot span{position:relative;text-shadow:0 0 8px rgba(0,0,0,.7);color:var(--dim)}
+.lavoro a:hover .slot img,.lavoro a:focus-visible .slot img{opacity:.85}
 .lavoro a:hover .slot,.lavoro a:focus-visible .slot{border-color:rgba(233,228,220,.5);background:rgba(20,26,32,.6)}
 .lavoro a:hover .slot::before,.lavoro a:focus-visible .slot::before{border-left-color:var(--ink);transform:scale(1.25)}
 .lavoro h2{margin-top:14px;font-size:20px;font-weight:400;letter-spacing:-.015em}

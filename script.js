@@ -7,7 +7,7 @@ scrollTo(0, 0);
 const TEMPI = {
   carica: 2000,       // la barra si riempie (con la percentuale)
   trasforma: 800,     // la barra si trasforma in una rotella bianca (parte mentre la barra finisce di riempirsi)
-  raggio: 2000,       // la rotella si irradia fino a riempire lo schermo di bianco
+  raggio: 1200,       // (era 2000, -40%) la rotella si irradia fino a riempire lo schermo di bianco
   dissolvenza: 300,   // il bianco si dissolve e compare la home (brevissimo: il bianco resta poco)
 };
 
