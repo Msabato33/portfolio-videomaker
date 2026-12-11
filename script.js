@@ -162,10 +162,10 @@ const CILINDRO = {
   const fineTutto = CILINDRO.giro + CILINDRO.apertura;
 
   // ----- misure e disposizione finale (disegno 2: pannelli sfalsati su e giù) -----
-  let pw, R, fin = [], altezza;
+  let pw, R, fin = [], altezza, verticale = false, cy0 = 0;
   function misura() {
     const w = stage.clientWidth, vh = innerHeight;
-    const verticale = w < vh * 0.9 || w < 700;
+    verticale = w < vh * 0.9 || w < 700;
     pw = verticale ? Math.min(w * 0.62, 340) : Math.min(Math.max(w * 0.2, 200), 320);
     const ph = pw * CILINDRO.scalaFinale * 9 / 16 + 60;
     R = (pw * CILINDRO.larghezzaGiro * 0.5) / Math.tan(Math.PI / N) * 1.05;   // strisce strette, molto vicine tra loro sul cilindro
@@ -184,6 +184,8 @@ const CILINDRO = {
         fin.push({ x: (i % 2 ? 1 : -1) * w * 0.1, y: (i - (N - 1) / 2) * passo, z: i % 2 ? 40 : -50, ry: (i % 2 ? -1 : 1) * 6, s: scala[i] * .78 });
     }
     stage.style.height = altezza + 'px';
+    // su telefono la sezione è alta: il cilindro gira in alto (circa al 30% dello schermo), non al centro della sezione
+    cy0 = verticale ? -altezza / 2 + Math.min(vh * 0.3, altezza * 0.4) : 0;
     sezione.style.setProperty('--pw', pw + 'px');
   }
 
@@ -236,7 +238,7 @@ const CILINDRO = {
       const fine = base + totale;
       const tgt = fine + (f.ry - (((fine + 180) % 360 + 360) % 360 - 180));     // orientamento finale, via più breve
       const cx = R * Math.sin(rad(th)), cz = R * Math.cos(rad(th)) - R;
-      let x = lerp(cx, f.x, m), y = lerp(0, f.y, m), z = lerp(cz, f.z, m);
+      let x = lerp(cx, f.x, m), y = lerp(cy0, f.y, m), z = lerp(cz, f.z, m);
       let ry = lerp(th, tgt, m);
       const s = lerp(1, f.s, m);
       // da striscia alta e stretta (mezzo video) a pannello pieno 16:9: il video si "scopre" mentre si apre
@@ -287,7 +289,7 @@ const CILINDRO = {
       const e = es[0];
       visibile = e.isIntersecting;
       suona(visibile);                                            // video e ciclo fermi quando la sezione non si vede
-      if (e.intersectionRatio >= 0.35 && fase === 'attesa') { fase = 'gira'; t0 = performance.now(); }
+      if (!verticale && e.intersectionRatio >= 0.35 && fase === 'attesa') { fase = 'gira'; t0 = performance.now(); }
       avvia();
     }, { threshold: [0, 0.35] }).observe(stage);
   }
@@ -297,6 +299,7 @@ const CILINDRO = {
   let tick = 0;
   function scorri() {
     tick = 0;
+    controllaPartenza();
     const p = clamp(scrollY / innerHeight);
     const e = dolce(p);
     if (velo) velo.style.opacity = (e * 0.9).toFixed(3);
@@ -310,6 +313,12 @@ const CILINDRO = {
       testa.style.opacity = q.toFixed(3);
       testa.style.transform = `translate3d(0,${((1 - q) * 28).toFixed(1)}px,0)`;
     }
+  }
+  // su telefono l'animazione parte quando il cilindro (in alto nella sezione) arriva quasi a metà schermo
+  function controllaPartenza() {
+    if (fase !== 'attesa' || !verticale || reduce) return;
+    const r = stage.getBoundingClientRect();
+    if (r.top + altezza / 2 + cy0 < innerHeight * 0.45 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
   }
   const chiedi = () => { if (!tick) tick = requestAnimationFrame(scorri); };
   addEventListener('scroll', chiedi, { passive: true });
