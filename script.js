@@ -129,12 +129,12 @@ const TEMPI = {
 const CILINDRO = {
   giro: 2100,        // il cilindro gira accelerando (era 3000: -30%)
   velocitaMax: 700,  // gradi al secondo a fine accelerazione (era 1080: ora più lento)
-  apertura: 2170,    // i pannelli vengono "lanciati" nella disposizione del disegno 2
-  giriFinali: 506,   // gradi percorsi durante l'apertura; apertura = 3 x giriFinali / velocitaMax (così la velocità non ha scatti)
+  apertura: 1300,    // i pannelli vengono "lanciati" nella disposizione del disegno 2
+  frenata: 200,      // negli ultimi 200 ms il cilindro si ferma del tutto: durante il posizionamento NON gira più
   larghezzaGiro: 0.5, // durante il giro ogni pannello è una striscia: larghezza = metà di quella piena, quindi si vede solo metà del video
   altezzaGiro: 1.3,   // altezza della striscia, in larghezze piene di pannello (alta e stretta)
   scalaFinale: 1.2,  // dimensione a fine apertura: +20%
-  anticipo: 350,     // l'apertura comincia a sfumare dentro il giro mezzo secondo prima che finisca: nessuna "pausa" tra i due movimenti
+  anticipo: 200,     // i pannelli partono mentre il cilindro frena (stessi 200 ms): nessuna "pausa" tra i due movimenti
   velaturaGiro: 0.6, // quanto si vede il video durante il giro (1 = pieno)
 };
 
@@ -160,8 +160,9 @@ const CILINDRO = {
   const easeIos = x => 1 - Math.pow(1 - clamp(x), 4);
   const dolceSeno = x => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));              // partenza e arrivo morbidi, senza il "fermo" iniziale della curva a 5 gradi
   const dolce = x => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
-  const a1 = CILINDRO.velocitaMax * CILINDRO.giro / 1000 / 3;     // angolo a fine accelerazione
-  const totale = a1 + CILINDRO.giriFinali;
+  const tA = CILINDRO.giro - CILINDRO.frenata;                     // fine dell'accelerazione, poi 200 ms di frenata
+  const A0 = CILINDRO.velocitaMax * tA / 3000;                      // angolo a fine accelerazione
+  const totale = A0 + CILINDRO.velocitaMax * CILINDRO.frenata / 2000;   // angolo a cilindro fermo
   const fineTutto = CILINDRO.giro + CILINDRO.apertura;
 
   // ----- misure e disposizione finale (disegno 2: pannelli sfalsati su e giù) -----
@@ -223,9 +224,9 @@ const CILINDRO = {
   let fase = 'attesa', t0 = 0, raf = 0, visibile = false;
 
   function angolo(t) {
-    if (t < CILINDRO.giro) { const u = t / CILINDRO.giro; return a1 * u * u * u; }
-    const u = clamp((t - CILINDRO.giro) / CILINDRO.apertura);
-    return a1 + CILINDRO.giriFinali * (1 - Math.pow(1 - u, 3));   // la pendenza all'inizio è uguale a quella di fine accelerazione
+    if (t < tA) { const u = t / tA; return A0 * u * u * u; }      // accelera (pendenza finale = velocità massima)
+    const tau = Math.min(t - tA, CILINDRO.frenata) / 1000, d = CILINDRO.frenata / 1000;
+    return A0 + CILINDRO.velocitaMax * (tau - tau * tau / (2 * d));   // frena fino a fermarsi: poi l'angolo resta costante
   }
 
   function disegna(t, ora) {
