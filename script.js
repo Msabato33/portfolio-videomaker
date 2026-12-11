@@ -147,6 +147,7 @@ const CILINDRO = {
   const testa = sezione.querySelector('.lav-testa');
   const pan = [...cil.querySelectorAll('.pan')];
   const video = pan.map(p => p.querySelector('video'));
+  const vid = pan.map(p => p.querySelector('.vid'));
   const velo = document.querySelector('.velo');
   const hero = document.querySelector('.page');
   const bgv = document.querySelector('.bg video');
@@ -189,6 +190,7 @@ const CILINDRO = {
     // su telefono la sezione è alta: il cilindro gira in alto (circa al 30% dello schermo), non al centro della sezione
     cy0 = verticale ? -altezza / 2 + pw * CILINDRO.altezzaGiro / 2 + 70 : 0;   // su telefono: il cilindro sta subito SOTTO il titolo "Lavori selezionati"; gira solo da lì in poi
     sezione.style.setProperty('--pw', pw + 'px');
+    sezione.style.setProperty('--vh', (pw * 9 / 16).toFixed(1) + 'px');   // il pannello ha SEMPRE la misura finale: durante l'apertura cambia solo ciò che si vede (ritaglio e ingrandimento), niente ricalcolo di layout
   }
 
   // ----- risposta al mouse: ogni pannello segue il puntatore quando gli si avvicina -----
@@ -254,8 +256,6 @@ const CILINDRO = {
       let x = lerp(cx, f.x, m), y = lerp(cy, f.y, m), z = lerp(cz, f.z, m);
       let ry = lerp(th, tgt, m);
       const s = lerp(1, f.s, m);
-      // da striscia alta e stretta (mezzo video) a pannello pieno 16:9: il video si "scopre" mentre si apre
-      const larg = lerp(pw * CILINDRO.larghezzaGiro, pw, m), alto = lerp(pw * CILINDRO.altezzaGiro, pw * 9 / 16, m);
       let rx = 0;
       if (fatto || (fase === 'apri' && u > .6)) {
         const k = fatto ? 1 : (u - .6) / .4;
@@ -270,8 +270,15 @@ const CILINDRO = {
         z += 25 * h.k;
       }
       const el = pan[i];
-      el.style.width = larg.toFixed(2) + 'px';
-      el.style.setProperty('--vh', alto.toFixed(2) + 'px');
+      // da striscia alta e stretta a pannello 16:9: il pannello ha sempre la misura finale; si cambiano solo il ritaglio (clip-path) e
+      // l'ingrandimento del video (transform), cioè niente layout: è questo che rende il movimento fluido
+      if (m < 1 || !h.ferma) {
+        const boxH = pw * 9 / 16, stripH = pw * CILINDRO.altezzaGiro, stripW = pw * CILINDRO.larghezzaGiro;
+        const sv = lerp(stripH / boxH, 1, m);
+        const ty = lerp(-(stripH - boxH) / 2, 0, m), tx = lerp((pw - stripW) / 2, 0, m), rr = lerp(stripW * 0.2, 12, m);
+        vid[i].style.clipPath = m >= 1 ? 'none' : `inset(${ty.toFixed(2)}px ${tx.toFixed(2)}px ${ty.toFixed(2)}px ${tx.toFixed(2)}px round ${rr.toFixed(1)}px)`;
+        video[i].style.transform = m >= 1 ? '' : `scale(${sv.toFixed(4)})`;
+      }
       if (um < 1 || !h.ferma) {
         el.style.setProperty('--co', easeIos((um - .15) * 1.6).toFixed(3));
         el.style.setProperty('--sh', clamp((um - .6) / .35).toFixed(3));

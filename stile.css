@@ -129,8 +129,9 @@ html:has(body.home){scroll-behavior:smooth}
 /* ombra sotto il video: elemento a parte (non un filtro sul video, che costerebbe a ogni fotogramma); compare solo a pannelli aperti */
 .pan::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--vh,160px);border-radius:12px;z-index:-1;pointer-events:none;
   box-shadow:0 38px 38px -16px rgba(0,0,0,.55);opacity:var(--sh,1)}
-.vetro video{display:block;width:100%;height:var(--vh,160px);object-fit:cover;border-radius:12px;background:#0a0e12;
-  opacity:var(--vo,1);filter:contrast(1.05) saturate(.95)}
+.vid{position:relative;width:100%;height:var(--vh,160px);will-change:clip-path}
+.vid video{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover;background:#0a0e12;
+  opacity:var(--vo,1);transform-origin:50% 50%;will-change:transform;filter:contrast(1.05) saturate(.95)}
 .vetro p{opacity:var(--co,1);white-space:nowrap;overflow:hidden;display:flex;gap:10px;align-items:baseline;padding:14px 2px 0;font-size:9.5px;letter-spacing:.12em;color:var(--dim)}
 .vetro p b{font-weight:400;color:var(--brace)}
 .vetro p i{margin-left:auto;overflow:hidden;text-overflow:ellipsis;min-width:0;font-style:normal;color:var(--faint)}
