@@ -185,7 +185,7 @@ const CILINDRO = {
     }
     stage.style.height = altezza + 'px';
     // su telefono la sezione è alta: il cilindro gira in alto (circa al 30% dello schermo), non al centro della sezione
-    cy0 = verticale ? -altezza / 2 + Math.min(vh * 0.3, altezza * 0.4) : 0;   // posizione più alta del cilindro nella sezione
+    cy0 = verticale ? -altezza / 2 - vh * 0.25 : 0;   // su telefono: posizione più alta del cilindro (un po' sopra la sezione), così parte appena la sezione si affaccia e già al centro dello schermo
     sezione.style.setProperty('--pw', pw + 'px');
   }
 
@@ -311,13 +311,14 @@ const CILINDRO = {
     tick = 0;
     controllaPartenza();
     const p = clamp(scrollY / innerHeight);
-    const e = dolce(p);
+    const e = dolce(verticale ? clamp(p * 2.5) : p);        // su telefono la home sparisce prima: il cilindro può partire appena la sezione si affaccia
     if (velo) velo.style.opacity = (e * 0.9).toFixed(3);
     if (hero) {
       hero.style.opacity = (1 - e).toFixed(3);                    // la home si dissolve mentre sale
       hero.style.transform = `translate3d(0,${(e * 40).toFixed(1)}px,0) scale(${(1 - e * 0.05).toFixed(4)})`;
     }
     if (bgv && !reduce) bgv.style.transform = `scale(${(1 + e * 0.09).toFixed(4)})`;   // il video si avvicina piano
+    if (verticale) cil.style.opacity = clamp((innerHeight * 0.8 - stage.getBoundingClientRect().top) / (innerHeight * 0.2)).toFixed(3);
     if (testa) {
       const q = easeIos(1 - sezione.getBoundingClientRect().top / (innerHeight * 0.85));
       testa.style.opacity = q.toFixed(3);
@@ -328,7 +329,7 @@ const CILINDRO = {
   function controllaPartenza() {
     if (fase !== 'attesa' || !verticale || reduce) return;
     const r = stage.getBoundingClientRect();
-    if (r.top + altezza / 2 + cy0 < innerHeight * 0.5 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
+    if (r.top + altezza / 2 + cy0 < innerHeight * 0.45 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
   }
   const chiedi = () => { if (!tick) tick = requestAnimationFrame(scorri); };
   addEventListener('scroll', chiedi, { passive: true });
