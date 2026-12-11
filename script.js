@@ -187,7 +187,7 @@ const CILINDRO = {
     }
     stage.style.height = altezza + 'px';
     // su telefono la sezione è alta: il cilindro gira in alto (circa al 30% dello schermo), non al centro della sezione
-    cy0 = verticale ? -altezza / 2 - vh * 0.25 : 0;   // su telefono: posizione più alta del cilindro (un po' sopra la sezione), così parte appena la sezione si affaccia e già al centro dello schermo
+    cy0 = verticale ? -altezza / 2 + pw * CILINDRO.altezzaGiro / 2 + 70 : 0;   // su telefono: il cilindro sta subito SOTTO il titolo "Lavori selezionati"; gira solo da lì in poi
     sezione.style.setProperty('--pw', pw + 'px');
   }
 
@@ -337,7 +337,7 @@ const CILINDRO = {
   function controllaPartenza() {
     if (fase !== 'attesa' || !verticale || reduce) return;
     const r = stage.getBoundingClientRect();
-    if (r.top + altezza / 2 + cy0 < innerHeight * 0.45 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
+    if (r.top + altezza / 2 + cy0 < innerHeight * 0.55 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
   }
   const chiedi = () => { if (!tick) tick = requestAnimationFrame(scorri); };
   addEventListener('scroll', chiedi, { passive: true });
