@@ -234,14 +234,9 @@ const CILINDRO = {
     const u = clamp((t - CILINDRO.giro) / CILINDRO.apertura);
     const fatto = fase === 'fatto';
     const um = clamp((t - (CILINDRO.giro - CILINDRO.anticipo)) / (CILINDRO.apertura + CILINDRO.anticipo));   // avanzamento dell'apertura (in anticipo sul giro)
-    // su telefono il cilindro resta al centro dello schermo mentre gira (anche se si scorre), e la prospettiva guarda lui
-    let cy = 0;
-    if (verticale) {
-      const r = stage.getBoundingClientRect();
-      const centro = innerHeight * 0.5 - (r.top + altezza / 2);
-      cy = Math.min(altezza / 2 - innerHeight * 0.3, Math.max(cy0, centro));
-      if (fase === 'attesa') cy = cy0;
-    }
+    // su telefono il cilindro resta ancorato alla pagina (si muove con lo scorrimento in modo nativo, senza ritardi: prima lo tenevo fermo
+    // sullo schermo con il codice e su iPhone tremava perché gli eventi di scorrimento arrivano in ritardo)
+    const cy = verticale ? cy0 : 0;
     leggiMouse(fatto || (fase === 'apri' && u > .85));
     cil.style.setProperty('--vo', lerp(CILINDRO.velaturaGiro, 1, dolceSeno(um * 1.4)).toFixed(3));
     if (verticale) stage.style.perspectiveOrigin = `50% ${(altezza / 2 + lerp(cy, 0, dolce(u))).toFixed(1)}px`;
@@ -345,7 +340,7 @@ const CILINDRO = {
   function controllaPartenza() {
     if (fase !== 'attesa' || !verticale || reduce) return;
     const r = stage.getBoundingClientRect();
-    if (r.top + altezza / 2 + cy0 < innerHeight * 0.55 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
+    if (r.top + altezza / 2 + cy0 < innerHeight * 0.62 && r.bottom > 0) { fase = 'gira'; t0 = performance.now(); visibile = true; suona(true); avvia(); }
   }
   const chiedi = () => { if (!tick) tick = requestAnimationFrame(scorri); };
   addEventListener('scroll', chiedi, { passive: true });
