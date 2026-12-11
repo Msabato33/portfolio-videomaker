@@ -127,14 +127,14 @@ const TEMPI = {
 // ---------- scorrimento + cilindro del portfolio ----------
 // Tempi in millisecondi: si cambiano qui.
 const CILINDRO = {
-  giro: 3000,        // il cilindro gira accelerando
+  giro: 2100,        // il cilindro gira accelerando (era 3000: -30%)
   velocitaMax: 700,  // gradi al secondo a fine accelerazione (era 1080: ora più lento)
-  apertura: 3100,    // i pannelli vengono "lanciati" nella disposizione del disegno 2
-  giriFinali: 720,   // gradi percorsi durante l'apertura; apertura = 3 x giriFinali / velocitaMax (così la velocità non ha scatti)
+  apertura: 2170,    // i pannelli vengono "lanciati" nella disposizione del disegno 2
+  giriFinali: 506,   // gradi percorsi durante l'apertura; apertura = 3 x giriFinali / velocitaMax (così la velocità non ha scatti)
   larghezzaGiro: 0.5, // durante il giro ogni pannello è una striscia: larghezza = metà di quella piena, quindi si vede solo metà del video
   altezzaGiro: 1.3,   // altezza della striscia, in larghezze piene di pannello (alta e stretta)
   scalaFinale: 1.2,  // dimensione a fine apertura: +20%
-  anticipo: 500,     // l'apertura comincia a sfumare dentro il giro mezzo secondo prima che finisca: nessuna "pausa" tra i due movimenti
+  anticipo: 350,     // l'apertura comincia a sfumare dentro il giro mezzo secondo prima che finisca: nessuna "pausa" tra i due movimenti
   velaturaGiro: 0.6, // quanto si vede il video durante il giro (1 = pieno)
 };
 
