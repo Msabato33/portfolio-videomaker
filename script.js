@@ -131,8 +131,9 @@ const CILINDRO = {
   velocitaMax: 700,  // gradi al secondo a fine accelerazione (era 1080: ora più lento)
   apertura: 1700,    // posizionamento dei pannelli, più morbido    // i pannelli vengono "lanciati" nella disposizione del disegno 2
   decadimento: 5,    // il cilindro non si blocca mai: dopo il giro la rotazione si spegne piano (potenza della curva: più alta = si spegne prima, ma sempre senza scatti)
+  scalaGiro: 1.2,     // durante il giro le strisce sono più grandi (+20%)
   larghezzaGiro: 0.5, // durante il giro ogni pannello è una striscia: larghezza = metà di quella piena, quindi si vede solo metà del video
-  altezzaGiro: 1.3,   // altezza della striscia, in larghezze piene di pannello (alta e stretta)
+  altezzaGiro: 1.7,   // altezza della striscia, in larghezze piene di pannello (alta e stretta)
   scalaFinale: 1.2,  // dimensione a fine apertura: +20%
   anticipo: 350,     // i pannelli partono mentre il cilindro gira ancora: nessuna "pausa" tra i due movimenti
   velaturaGiro: 0.6, // quanto si vede il video durante il giro (1 = pieno)
@@ -148,6 +149,10 @@ const CILINDRO = {
   const pan = [...cil.querySelectorAll('.pan')];
   const video = pan.map(p => p.querySelector('video'));
   const vid = pan.map(p => p.querySelector('.vid'));
+  // luce dietro al cilindro + guide grafiche 3D (due anelli, alto e basso, e l'asse): si vedono solo mentre gira
+  const luce = document.createElement('div'); luce.className = 'luce'; luce.setAttribute('aria-hidden', 'true'); stage.insertBefore(luce, cil);
+  const guide = ['anello su', 'anello giu', 'asse'].map(c => { const d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); cil.appendChild(d); return d; });
+  let visCil = 1;
   const velo = document.querySelector('.velo');
   const hero = document.querySelector('.page');
   const bgv = document.querySelector('.bg video');
@@ -172,7 +177,7 @@ const CILINDRO = {
     verticale = w < vh * 0.9 || w < 700;
     pw = verticale ? Math.min(w * 0.62, 340) : Math.min(Math.max(w * 0.2, 200), 320);
     const ph = pw * CILINDRO.scalaFinale * 9 / 16 + 60;
-    R = (pw * CILINDRO.larghezzaGiro * 0.5) / Math.tan(Math.PI / N) * 1.05;   // strisce strette, molto vicine tra loro sul cilindro
+    R = (pw * CILINDRO.larghezzaGiro * CILINDRO.scalaGiro * 0.5) / Math.tan(Math.PI / N) * 1.05;   // strisce strette, molto vicine tra loro sul cilindro
     const scala = [.88, 1.08, .95, 1.12, .92].map(x => x * CILINDRO.scalaFinale);
     fin = [];
     if (!verticale) {
@@ -189,7 +194,12 @@ const CILINDRO = {
     }
     stage.style.height = altezza + 'px';
     // su telefono la sezione è alta: il cilindro gira in alto (circa al 30% dello schermo), non al centro della sezione
-    cy0 = verticale ? -altezza / 2 + pw * CILINDRO.altezzaGiro / 2 + 70 : 0;   // su telefono: il cilindro sta subito SOTTO il titolo "Lavori selezionati"; gira solo da lì in poi
+    cy0 = verticale ? -altezza / 2 + pw * CILINDRO.altezzaGiro * CILINDRO.scalaGiro / 2 + 70 : 0;   // su telefono: il cilindro sta subito SOTTO il titolo "Lavori selezionati"; gira solo da lì in poi
+    const H = pw * CILINDRO.altezzaGiro * CILINDRO.scalaGiro;        // altezza apparente delle strisce
+    luce.style.cssText = `width:${(pw * 3.4).toFixed(0)}px;height:${(H * 1.5).toFixed(0)}px;top:${(altezza / 2 + cy0).toFixed(1)}px`;
+    const an = (el, y) => { el.style.cssText = `width:${(2 * R).toFixed(1)}px;height:${(2 * R).toFixed(1)}px;margin:${(-R).toFixed(1)}px 0 0 ${(-R).toFixed(1)}px;transform:translate3d(0,${y.toFixed(1)}px,${(-R).toFixed(1)}px) rotateX(90deg)`; };
+    an(guide[0], cy0 - H / 2); an(guide[1], cy0 + H / 2);
+    guide[2].style.cssText = `height:${(H * 1.2).toFixed(1)}px;margin-top:${(-H * 0.6).toFixed(1)}px;transform:translate3d(0,${cy0.toFixed(1)}px,${(-R).toFixed(1)}px)`;
     sezione.style.setProperty('--pw', pw + 'px');
     sezione.style.setProperty('--vh', (pw * 9 / 16).toFixed(1) + 'px');   // il pannello ha SEMPRE la misura finale: durante l'apertura cambia solo ciò che si vede (ritaglio e ingrandimento), niente ricalcolo di layout
   }
@@ -238,7 +248,10 @@ const CILINDRO = {
     // sullo schermo con il codice e su iPhone tremava perché gli eventi di scorrimento arrivano in ritardo)
     const cy = verticale ? cy0 : 0;
     leggiMouse(fatto || (fase === 'apri' && u > .85));
-    cil.style.setProperty('--vo', lerp(CILINDRO.velaturaGiro, 1, dolceSeno(um * 1.4)).toFixed(3));
+    const vo = lerp(CILINDRO.velaturaGiro, 1, dolceSeno(um * 1.4));
+    const gu = clamp(t / CILINDRO.giro), spento = 1 - dolceSeno(um * 1.15);
+    luce.style.opacity = (visCil * (0.2 + 0.8 * gu * gu) * spento).toFixed(3);     // retroilluminazione: cresce con la velocità, svanisce quando i pannelli si aprono
+    cil.style.setProperty('--an', (spento * clamp(t / 500)).toFixed(3));
     if (verticale) stage.style.perspectiveOrigin = `50% ${(altezza / 2 + lerp(cy, 0, dolce(u))).toFixed(1)}px`;
     else stage.style.perspectiveOrigin = '';
     for (let i = 0; i < N; i++) {
@@ -251,7 +264,7 @@ const CILINDRO = {
       const cx = R * Math.sin(rad(th)), cz = R * Math.cos(rad(th)) - R;
       let x = lerp(cx, f.x, m), y = lerp(cy, f.y, m), z = lerp(cz, f.z, m);
       let ry = lerp(th, tgt, m);
-      const s = lerp(1, f.s, m);
+      const s = lerp(CILINDRO.scalaGiro, f.s, m);
       let rx = 0;
       if (fatto || (fase === 'apri' && u > .6)) {
         const k = fatto ? 1 : (u - .6) / .4;
@@ -276,6 +289,8 @@ const CILINDRO = {
         video[i].style.transform = m >= 1 ? '' : `scale(${sv.toFixed(4)})`;
       }
       if (um < 1 || !h.ferma) {
+        const fronte = 0.5 + 0.5 * Math.cos(rad(th));                       // 1 = di fronte, 0 = di lato: le strisce laterali sono più scure (profondità)
+        el.style.setProperty('--vo', (vo * lerp(0.4 + 0.6 * fronte, 1, m)).toFixed(3));
         el.style.setProperty('--co', easeIos((um - .15) * 1.6).toFixed(3));
         el.style.setProperty('--sh', clamp((um - .6) / .35).toFixed(3));
       }
@@ -329,7 +344,7 @@ const CILINDRO = {
       hero.style.transform = `translate3d(0,${(e * 40).toFixed(1)}px,0) scale(${(1 - e * 0.05).toFixed(4)})`;
     }
     if (bgv && !reduce) bgv.style.transform = `scale(${(1 + e * 0.09).toFixed(4)})`;   // il video si avvicina piano
-    if (verticale) cil.style.opacity = clamp((innerHeight * 0.8 - stage.getBoundingClientRect().top) / (innerHeight * 0.2)).toFixed(3);
+    if (verticale) { visCil = clamp((innerHeight * 0.8 - stage.getBoundingClientRect().top) / (innerHeight * 0.2)); cil.style.opacity = visCil.toFixed(3); }
     if (testa) {
       const q = easeIos(1 - sezione.getBoundingClientRect().top / (innerHeight * 0.85));
       testa.style.opacity = q.toFixed(3);
