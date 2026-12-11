@@ -4,7 +4,7 @@ Sito statico (HTML, CSS, JavaScript): nessun server, nessuna dipendenza, nessun 
 Si apre `index.html` oppure si pubblica la cartella così com'è (per esempio con GitHub Pages).
 
 - `index.html`, `stile.css`, `script.js`: pagina, stile e animazioni
-- `montagna-lenta.mp4`, `immagini/`: video di sfondo e fotogramma di anteprima
+- `immagini/montagna-fermo.jpg`: fotogramma fisso dello sfondo (il video è stato tolto)
 - `video-esempio/`: video segnaposto dei pannelli del portfolio, da sostituire con i lavori veri
 
 I testi ("Nome Cognome", `nome@esempio.it`, Progetto uno...) sono segnaposto.
